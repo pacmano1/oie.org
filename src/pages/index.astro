@@ -17,6 +17,10 @@ const latestNews = (await getCollection('news'))
   }));
 
 const newsFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const homepagePlugins = plugins
+  .filter((p) => p.homepage)
+  .sort((a, b) => (a.homepage ?? 0) - (b.homepage ?? 0));
 ---
 
 <BaseLayout
@@ -114,7 +118,7 @@ const newsFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long
       </header>
 
       <ul class="plugins__grid">
-        {plugins.slice(0, 4).map((p) => (
+        {homepagePlugins.map((p) => (
           <li class="card card--hover card--lift plugin-card">
             <a class="plugin-card__screen" href={p.repo} target="_blank" rel="noopener" aria-label={`${p.name} on GitHub`}>
               <img src={p.screenshot} alt={`${p.name} screenshot`} loading="lazy" style={p.imgPosition ? `object-position: ${p.imgPosition}` : undefined} />
