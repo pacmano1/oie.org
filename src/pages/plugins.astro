@@ -9,6 +9,11 @@ import { plugins } from '../data/plugins';
   <article class="container page">
     <PageHero title="Plugins" />
 
+    <p class="card plugins__callout">
+      <Icon name="info" size={20} />
+      <span>This is not an exhaustive list of plugins for OIE.</span>
+    </p>
+
     <p class="page-lead">
       A growing ecosystem of third-party open source plugins extends OIE into the work you actually
       need to do. They are built and maintained by the community, free to use, and open
@@ -73,7 +78,21 @@ import { plugins } from '../data/plugins';
     line-height: 1.55;
     color: var(--color-base);
   }
-  .page-lead { max-width: 720px; margin: -1.5rem auto 3rem; }
+  .plugins__callout {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 720px;
+    margin: -1.5rem auto 1.75rem;
+    padding: 0.9rem 1.25rem;
+    background: var(--color-light-blue);
+    border-left: 4px solid var(--color-accent);
+    color: var(--color-headings);
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .plugins__callout :global(svg) { flex-shrink: 0; color: var(--color-accent); }
+  .page-lead { max-width: 720px; margin: 0 auto 3rem; }
 
   .plugins__grid {
     list-style: none;
