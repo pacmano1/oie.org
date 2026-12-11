@@ -20,6 +20,11 @@ const sortedVendors = [...vendors].sort((a, b) =>
   <article class="container page">
     <PageHero title="Commercial Support Vendors" />
 
+    <p class="card support-callout">
+      <Icon name="info" size={20} />
+      <span>The <a href="/support/">Support page</a> covers the services these vendors offer and how to switch vendors.</span>
+    </p>
+
     <p class="page-lead">
       Organizations publicly committed to supporting Open Integration Engine. These vendors
       offer implementation, migration, custom development, plugin engineering, and managed support.
@@ -134,7 +139,20 @@ const sortedVendors = [...vendors].sort((a, b) =>
 
 <style>
   .page { padding-top: 3rem; padding-bottom: 2rem; }
-  .page-lead { font-size: 1.1rem; line-height: 1.5; margin: -1.5rem 0 0.5rem; }
+  /* A plain card note in this page's full-width text column. */
+  .support-callout {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: -1.5rem 0 1.5rem;
+    padding: 0.9rem 1.25rem;
+    color: var(--color-headings);
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .support-callout :global(svg) { flex-shrink: 0; color: var(--color-accent); }
+  .support-callout a { font-weight: 600; }
+  .page-lead { font-size: 1.1rem; line-height: 1.5; margin: 0 0 0.5rem; }
   .page-lead-sub { font-size: 0.95rem; color: var(--color-base); margin: 0 0 2rem; }
 
   .vendor-grid {
