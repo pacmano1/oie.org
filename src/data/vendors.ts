@@ -331,4 +331,17 @@ export const vendors: Vendor[] = [
       'Custom Development',
     ],
   },
+  {
+    name: 'AckHarbor',
+    url: 'https://ackharbor.com/',
+    logo: '/images/vendors/ackharbor.png',
+    tagline: 'Independent US provider of online training for Eclipse Open Integration Engine.',
+    description:
+      'AckHarbor is an independent provider of online training for Eclipse Open Integration Engine. It is owned and operated by DaRider Tech LLC in the United States.\n\n' +
+      'Free and paid online lessons for Eclipse Open Integration Engine 4.7.0 at ackharbor.com. We work with synthetic test data only and never ask for patient data.',
+    regions: 'HQ in USA (Eastern Time), serves clients in the United States remotely',
+    country: 'United States',
+    languages: 'English',
+    services: ['Training'],
+  },
 ];
