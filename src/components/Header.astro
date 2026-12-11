@@ -25,10 +25,11 @@ const githubLinks = [
   { href: 'https://github.com/OpenIntegrationEngine',                    label: 'All repositories' },
 ];
 
-const primaryLinks = [
+// `also` lists pages that belong under a link, so it shows as active on them too.
+const primaryLinks: { href: string; label: string; also?: string[] }[] = [
   { href: '/web-administrator/',  label: 'Web Administrator' },
   { href: '/plugins/',            label: 'Plugins' },
-  { href: '/commercial-support/', label: 'Commercial Support' },
+  { href: '/support/',            label: 'Support', also: ['/commercial-support/'] },
 ];
 
 const endLinks = [
@@ -89,7 +90,7 @@ const communityActive = communityLinks.some((l) => isActive(l.href));
 
         {primaryLinks.map((link) => (
           <li>
-            <a href={link.href} class:list={['site-header__link', { 'is-active': isActive(link.href) }]}>
+            <a href={link.href} class:list={['site-header__link', { 'is-active': isActive(link.href) || !!link.also?.some(isActive) }]}>
               {link.label}
             </a>
           </li>

@@ -1,0 +1,360 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { vendors, type VendorService } from '../data/vendors';
+
+// Every number on this page is computed from src/data/vendors.ts, so it changes
+// when a vendor is added or removed. The services are what each vendor ticked
+// on its listing request; the project does not verify them (see the listing policy).
+// `astro build` does not type-check, so a vendor added without a country would
+// otherwise show up as a home country called "undefined".
+const noCountry = vendors.filter((v) => !v.country).map((v) => v.name);
+if (noCountry.length) throw new Error(`vendors.ts: no country for ${noCountry.join(', ')}`);
+
+const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+const sortedVendors = [...vendors].sort((a, b) => byName(a.name, b.name));
+const countries = [...new Set(vendors.map((v) => v.country))].sort(byName);
+const languages = [...new Set(vendors.flatMap((v) => v.languages.split(',').map((l) => l.trim())))].sort(byName);
+const listFmt = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+const offering = (s: VendorService) => vendors.filter((v) => v.services.includes(s)).length;
+
+const needs: { icon: 'activity' | 'server' | 'transform' | 'route' | 'puzzle' | 'team'; title: string; text: string; service: VendorService }[] = [
+  {
+    icon: 'activity',
+    title: 'Managed support',
+    text: 'The vendor answers when the engine or an interface fails. Hours and response times are set in your contract.',
+    service: 'Managed Support',
+  },
+  {
+    icon: 'server',
+    title: 'Hosting',
+    text: 'The vendor runs OIE for you and looks after the servers.',
+    service: 'Cloud Hosting',
+  },
+  {
+    icon: 'transform',
+    title: 'Migration',
+    text: 'Moving your interfaces to OIE from Mirth Connect, BridgeLink or another engine.',
+    service: 'Migration from Other Engines',
+  },
+  {
+    icon: 'route',
+    title: 'Interface work',
+    text: 'Building new interfaces and changing the ones you already run.',
+    service: 'Integration & Interface Services',
+  },
+  {
+    icon: 'puzzle',
+    title: 'Custom development',
+    text: 'Plugins, connectors and other features the engine does not include.',
+    service: 'Custom Development',
+  },
+  {
+    icon: 'team',
+    title: 'Training',
+    text: 'Teaching your own staff to build and support interfaces.',
+    service: 'Training',
+  },
+];
+---
+
+<BaseLayout
+  title="Support - Eclipse Open Integration Engine"
+  description={`Commercial support for Open Integration Engine from ${vendors.length} independent vendors worldwide: managed support, hosting, migration, interface work, custom development and training.`}
+>
+  <article class="page">
+    <div class="container">
+      <PageHero title="Support for OIE" />
+
+      <p class="page-lead">
+        Many organizations want a company they can hold accountable before running open source.
+        Independent companies around the world sell support contracts for OIE. Many of the companies
+        that help build OIE also provide support.
+      </p>
+
+      <ul class="stats">
+        <li class="card stat">
+          <span class="stat__num">{vendors.length}</span>
+          <span class="stat__label">vendors</span>
+          <span class="stat__detail"><a href="/commercial-support/">See every listing</a></span>
+        </li>
+        <li class="card stat">
+          <span class="stat__num stat__num--word">Worldwide</span>
+          <span class="stat__detail">
+            Most vendors work remotely, anywhere in the world. Home countries: {listFmt.format(countries)}.
+          </span>
+        </li>
+        <li class="card stat">
+          <span class="stat__num">{languages.length}</span>
+          <span class="stat__label">languages</span>
+          <span class="stat__detail">{listFmt.format(languages)}</span>
+        </li>
+      </ul>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section__title">Services</h2>
+        <ul class="needs">
+          {needs.map((n) => (
+            <li class="card card--padded-sm need">
+              <span class="need__icon"><Icon name={n.icon} size={22} /></span>
+              <h3>{n.title}</h3>
+              <p>{n.text}</p>
+              <p class="need__count">
+                <strong>{offering(n.service)}</strong> of {vendors.length} vendors list this
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        <div class="card community">
+          <span class="need__icon"><Icon name="discord" size={22} /></span>
+          <div>
+            <h3>Community help</h3>
+            <p>
+              People who run Mirth and OIE answer each other's questions on
+              {' '}<a href="https://discord.gg/azdehW2Zrx" target="_blank" rel="noopener">Discord</a>,
+              for free. You can also ask on
+              {' '}<a href="https://github.com/OpenIntegrationEngine/engine/discussions" target="_blank" rel="noopener">GitHub Discussions</a>
+              {' '}or the <a href="/mailing-list/">mailing list</a>, or read the
+              {' '}<a href="https://docs.openintegrationengine.org/engine/" target="_blank" rel="noopener">documentation</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <ul class="points">
+          <li class="card card--padded-sm point">
+            <h2>Your engine</h2>
+            <p>
+              OIE is your engine. The code is open source under the MPL 2.0 license, and the Eclipse
+              Foundation holds the name and marks, so no vendor owns any part of OIE. Every vendor here
+              supports the same engine, and you can change vendors without changing engines.
+            </p>
+            <p>
+              With some engines, the company that sells you support also owns the product and decides
+              the license and what goes behind a paywall. With OIE, the vendor works for you.
+              {' '}<a href="/compare/">See how OIE compares</a>.
+            </p>
+          </li>
+          <li class="card card--padded-sm point">
+            <h2>Other engines</h2>
+            <p>
+              Most listed vendors also work with Mirth Connect, and several with BridgeLink. If you run
+              more than one of these engines, a single vendor can support all of your engines, including
+              during a move to OIE.
+            </p>
+          </li>
+          <li class="card card--padded-sm point">
+            <h2>Vendors that contribute</h2>
+            <p>
+              Listed vendors include project
+              {' '}<a href="https://github.com/OpenIntegrationEngine/governance/blob/main/maintainers.md" target="_blank" rel="noopener">maintainers</a>,
+              members of the
+              {' '}<a href="https://github.com/OpenIntegrationEngine/governance/blob/main/steering_committee.md" target="_blank" rel="noopener">steering committee</a>,
+              authors of <a href="/plugins/">OIE plugins</a> and project <a href="/sponsors/">sponsors</a>.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section__title">Vendors</h2>
+        <ul class="logos">
+          {sortedVendors.map((v) => (
+            <li class="card card--hover">
+              <a href={v.listingUrl ?? v.url} target="_blank" rel="noopener" aria-label={v.name} title={v.name}>
+                <img src={v.logo} alt={v.name} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p class="cta">
+          <a class="button" href="/commercial-support/">Find a vendor</a>
+          <a class="button button-outline" href="https://github.com/OpenIntegrationEngine/vendors">Get listed</a>
+        </p>
+
+        <p class="disclaimer">
+          The project lists vendors as a courtesy to the vendors. A listing is not an endorsement. The
+          project does not verify vendors' claims and does not guarantee vendor services. The numbers on
+          this page come from each vendor's own listing, so check a vendor before hiring. See the
+          {' '}<a href="https://github.com/OpenIntegrationEngine/governance/blob/main/vendors.md" target="_blank" rel="noopener">Commercial Support Listings Policy</a>.
+        </p>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .page { padding: 3rem 0 4rem; }
+  .page-lead {
+    max-width: 720px;
+    margin: -1.5rem auto 2.5rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  /* Numbers band */
+  .stats {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+  }
+  .stat__num {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-main);
+  }
+  /* "Worldwide" sits where the other tiles have a number and a label. */
+  .stat__num--word { font-size: 2.25rem; line-height: 1.2; }
+  .stat__label {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-headings);
+  }
+  .stat__detail {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-base);
+  }
+  .stat__detail a { font-weight: 600; }
+
+  .section { padding-top: 3.5rem; }
+  .section__title { text-align: center; margin-bottom: 1.5rem; }
+
+  /* What you can get */
+  .needs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .need { display: flex; flex-direction: column; }
+  /* Same icon tile as the About page. */
+  .need__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    background: var(--color-page-bg);
+    color: var(--color-accent);
+  }
+  .need h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .need p { font-size: 0.93rem; line-height: 1.55; margin: 0 0 1rem; }
+  .need .need__count {
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-divider-soft);
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .need__count strong { color: var(--color-headings); font-size: 1rem; }
+
+  /* A plain card like the service cards, laid out across the full width. */
+  .community {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    margin-top: 1.25rem;
+    padding: var(--card-padding-sm);
+  }
+  .community .need__icon { margin-bottom: 0; }
+  .community h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .community p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+  .community a { font-weight: 600; }
+
+  /* Three points */
+  .points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .point h2 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+  .point p { font-size: 0.95rem; line-height: 1.65; margin: 0 0 0.85rem; }
+  .point p:last-child { margin-bottom: 0; }
+  .point a { font-weight: 600; }
+
+  /* Logos, all the same size, alphabetical */
+  .logos {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 1rem;
+  }
+  .logos li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 3 / 2;
+    padding: 1.25rem;
+  }
+  .logos a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+  .logos img { max-width: 100%; max-height: 64px; object-fit: contain; }
+
+  .cta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+  }
+
+  .disclaimer {
+    max-width: 720px;
+    margin: 2.5rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-divider);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--color-base);
+  }
+
+  @media (max-width: 960px) {
+    .needs, .points { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .stats, .needs, .points { grid-template-columns: 1fr; }
+    .community { flex-direction: column; gap: 0.75rem; }
+  }
+</style>
