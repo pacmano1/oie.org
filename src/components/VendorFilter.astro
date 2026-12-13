@@ -1,0 +1,226 @@
+---
+// Filters for the vendor cards on /commercial-support/. The bar starts hidden
+// and the script shows it, so without JavaScript the page lists every vendor
+// and shows no controls that do nothing.
+// Services and Language take several choices, and a vendor must match every one.
+// Headquartered in takes one.
+import { slug, serviceOptions, vendorLanguages } from '../data/vendorFilters';
+import type { Vendor } from '../data/vendors';
+
+interface Props {
+  vendors: Vendor[];
+}
+const { vendors } = Astro.props;
+
+const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+const languages = [...new Set(vendors.flatMap(vendorLanguages))].sort(byName);
+const countries = [...new Set(vendors.map((v) => v.country))].sort(byName);
+
+const multis = [
+  { key: 'service', label: 'Services', options: serviceOptions.map((o) => ({ value: o.value, label: o.label })) },
+  { key: 'language', label: 'Language', options: languages.map((l) => ({ value: slug(l), label: l })) },
+];
+---
+
+<div class="card vendor-filter" data-vendor-filter hidden>
+  <div class="vendor-filter__fields">
+    {multis.map((f) => (
+      <div class="vendor-filter__field">
+        <span id={`vendor-filter-${f.key}`}>{f.label}</span>
+        <details
+          class="vendor-filter__multi"
+          data-multi={f.key}
+          aria-labelledby={`vendor-filter-${f.key} vendor-filter-${f.key}-value`}
+        >
+          <summary
+            id={`vendor-filter-${f.key}-value`}
+            aria-labelledby={`vendor-filter-${f.key} vendor-filter-${f.key}-value`}
+            data-multi-summary
+          >Any</summary>
+          <fieldset class="vendor-filter__options">
+            <legend class="sr-only">{f.label}</legend>
+            {f.options.map((o) => (
+              <label class="vendor-filter__option">
+                <input type="checkbox" value={o.value} data-label={o.label} />
+                {o.label}
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      </div>
+    ))}
+    <div class="vendor-filter__field">
+      <label for="vendor-filter-hq">Headquartered in</label>
+      <span class="vendor-filter__select">
+        <select id="vendor-filter-hq" data-key="hq" aria-describedby="vendor-filter-hq-hint">
+          <option value="">Any</option>
+          {countries.map((c) => <option value={slug(c)}>{c}</option>)}
+        </select>
+      </span>
+      <span id="vendor-filter-hq-hint" class="vendor-filter__hint">Most vendors can work remotely, anywhere in the world.</span>
+    </div>
+  </div>
+  <div class="vendor-filter__status">
+    <span data-filter-status aria-live="polite"></span>
+    <button type="button" class="vendor-filter__clear" data-filter-clear hidden>Clear filters</button>
+  </div>
+</div>
+
+<p class="vendor-filter__empty" data-filter-empty hidden>
+  No listed vendor matches all of these filters. Try removing one.
+</p>
+
+<script>
+  import '../scripts/vendor-filter';
+</script>
+
+<style>
+  .vendor-filter {
+    margin: 0 0 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .vendor-filter[hidden] { display: none; }
+
+  .vendor-filter__fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .vendor-filter__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-headings);
+  }
+
+  /* The checkbox lists and the select share one look. */
+  .vendor-filter__field select,
+  .vendor-filter__multi summary {
+    font: inherit;
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--color-headings);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    box-sizing: border-box;
+    height: 2.6rem;
+    line-height: 1.4;
+    padding: 0 0.75rem;
+    cursor: pointer;
+  }
+  /* The select drops its native arrow; its wrapper draws the same chevron as the checkbox lists. */
+  .vendor-filter__select {
+    position: relative;
+    display: block;
+    color: var(--color-headings);
+  }
+  .vendor-filter__field select {
+    appearance: none;
+    width: 100%;
+    padding-right: 2rem;
+  }
+  /* One line, centred by line height so a long choice still ends in an ellipsis. */
+  .vendor-filter__multi summary { display: block; line-height: calc(2.6rem - 2px); }
+  .vendor-filter__field select:focus-visible,
+  .vendor-filter__multi summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .vendor-filter__hint {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .vendor-filter__multi { position: relative; }
+  .vendor-filter__multi summary {
+    list-style: none;
+    padding-right: 2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vendor-filter__multi summary::-webkit-details-marker { display: none; }
+  .vendor-filter__multi summary::after,
+  .vendor-filter__select::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+  }
+  .vendor-filter__multi[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+
+  .vendor-filter__options {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.5rem 0;
+    max-height: 26rem;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    box-shadow: 0 10px 30px rgba(24, 51, 67, 0.15);
+  }
+  .vendor-filter__option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--color-headings);
+    cursor: pointer;
+  }
+  .vendor-filter__option:hover { background: var(--color-light-grey); }
+  .vendor-filter__option input { accent-color: var(--color-accent); width: 1rem; height: 1rem; margin: 0; }
+
+  .vendor-filter__status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    color: var(--color-base);
+  }
+  .vendor-filter__clear {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+  .vendor-filter__clear[hidden] { display: none; }
+  .vendor-filter__clear:hover { color: var(--color-accent-active); }
+
+  .vendor-filter__empty {
+    margin: 0 0 1.5rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--color-base);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-card);
+  }
+  .vendor-filter__empty[hidden] { display: none; }
+
+  @media (max-width: 720px) {
+    .vendor-filter__fields { grid-template-columns: 1fr; }
+  }
+</style>
