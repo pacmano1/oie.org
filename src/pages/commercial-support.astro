@@ -2,11 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
+import VendorFilter from '../components/VendorFilter.astro';
 import { vendors } from '../data/vendors';
-
-function vendorId(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
+import { filterAttributes, slug } from '../data/vendorFilters';
 
 const sortedVendors = [...vendors].sort((a, b) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }),
@@ -22,7 +20,7 @@ const sortedVendors = [...vendors].sort((a, b) =>
 
     <p class="card support-callout">
       <Icon name="info" size={20} />
-      <span>The <a href="/support/">Support page</a> covers the services these vendors offer and how to switch vendors.</span>
+      <span>The <a href="/support/">Support page</a> explains how commercial support for OIE works.</span>
     </p>
 
     <p class="page-lead">
@@ -33,11 +31,13 @@ const sortedVendors = [...vendors].sort((a, b) =>
       Listed alphabetically. Want to be listed? <a href="https://github.com/OpenIntegrationEngine/vendors">Submit a request on GitHub</a>.
     </p>
 
+    <VendorFilter vendors={sortedVendors} />
+
     <ul class="vendor-grid">
       {sortedVendors.map((v) => {
-        const id = vendorId(v.name);
+        const id = slug(v.name);
         return (
-          <li class="card card--padded-sm card--hover vendor">
+          <li class="card card--padded-sm card--hover vendor" {...filterAttributes(v)}>
             <div class="vendor__logo">
               <img src={v.logo} alt={`${v.name} logo`} loading="lazy" />
             </div>
@@ -169,6 +169,8 @@ const sortedVendors = [...vendors].sort((a, b) =>
     flex-direction: column;
     gap: 1.25rem;
   }
+  /* The filter hides cards with the hidden attribute, which display: flex would override. */
+  .vendor[hidden] { display: none; }
 
   .vendor__logo {
     display: flex;

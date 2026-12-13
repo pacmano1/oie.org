@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { vendors, type VendorService } from '../data/vendors';
+import { serviceLabel, vendorLanguages } from '../data/vendorFilters';
 
 // Every number on this page is computed from src/data/vendors.ts, so it changes
 // when a vendor is added or removed. The services are what each vendor ticked
@@ -15,44 +16,40 @@ if (noCountry.length) throw new Error(`vendors.ts: no country for ${noCountry.jo
 const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 const sortedVendors = [...vendors].sort((a, b) => byName(a.name, b.name));
 const countries = [...new Set(vendors.map((v) => v.country))].sort(byName);
-const languages = [...new Set(vendors.flatMap((v) => v.languages.split(',').map((l) => l.trim())))].sort(byName);
+const languages = [...new Set(vendors.flatMap(vendorLanguages))].sort(byName);
 const listFmt = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 const offering = (s: VendorService) => vendors.filter((v) => v.services.includes(s)).length;
 
-const needs: { icon: 'activity' | 'server' | 'transform' | 'route' | 'puzzle' | 'team'; title: string; text: string; service: VendorService }[] = [
+// The card titles are the short service names from vendorFilters.ts, which the
+// /commercial-support/ filter also uses.
+const needs: { icon: 'activity' | 'server' | 'transform' | 'route' | 'puzzle' | 'team'; text: string; service: VendorService }[] = [
   {
     icon: 'activity',
-    title: 'Managed support',
     text: 'The vendor answers when the engine or an interface fails. Hours and response times are set in your contract.',
     service: 'Managed Support',
   },
   {
     icon: 'server',
-    title: 'Hosting',
     text: 'The vendor runs OIE for you and looks after the servers.',
     service: 'Cloud Hosting',
   },
   {
     icon: 'transform',
-    title: 'Migration',
     text: 'Moving your interfaces to OIE from Mirth Connect, BridgeLink or another engine.',
     service: 'Migration from Other Engines',
   },
   {
     icon: 'route',
-    title: 'Interface work',
     text: 'Building new interfaces and changing the ones you already run.',
     service: 'Integration & Interface Services',
   },
   {
     icon: 'puzzle',
-    title: 'Custom development',
     text: 'Plugins, connectors and other features the engine does not include.',
     service: 'Custom Development',
   },
   {
     icon: 'team',
-    title: 'Training',
     text: 'Teaching your own staff to build and support interfaces.',
     service: 'Training',
   },
@@ -82,7 +79,7 @@ const needs: { icon: 'activity' | 'server' | 'transform' | 'route' | 'puzzle' | 
         <li class="card stat">
           <span class="stat__num stat__num--word">Worldwide</span>
           <span class="stat__detail">
-            Most vendors work remotely, anywhere in the world. Home countries: {listFmt.format(countries)}.
+            Most vendors can work remotely, anywhere in the world. Home countries: {listFmt.format(countries)}.
           </span>
         </li>
         <li class="card stat">
@@ -100,7 +97,7 @@ const needs: { icon: 'activity' | 'server' | 'transform' | 'route' | 'puzzle' | 
           {needs.map((n) => (
             <li class="card card--padded-sm need">
               <span class="need__icon"><Icon name={n.icon} size={22} /></span>
-              <h3>{n.title}</h3>
+              <h3>{serviceLabel(n.service)}</h3>
               <p>{n.text}</p>
               <p class="need__count">
                 <strong>{offering(n.service)}</strong> of {vendors.length} vendors list this
